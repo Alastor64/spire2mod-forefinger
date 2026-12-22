@@ -1,5 +1,4 @@
 using Godot;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using STS2RitsuLib.Patching.Models;
 using Forefinger.Characters;
@@ -27,23 +26,11 @@ public sealed class CharacterSelectRelicDescriptionPatch : IPatchMethod
     [
         PatchTarget.Method<NCharacterSelectScreen>(
             nameof(NCharacterSelectScreen.SelectCharacter),
-            typeof(NCharacterSelectButton),
-            typeof(CharacterModel)),
+            typeof(NCharacterSelectButton)),
     ];
 
-    public static void Postfix(
-        NCharacterSelectScreen __instance,
-        NCharacterSelectButton charSelectButton,
-        CharacterModel characterModel)
-    {
-        if (characterModel is not ForefingerCharacter)
-        {
-            SetExpanded(__instance, false);
-            return;
-        }
-
-        SetExpanded(__instance, true);
-    }
+    public static void Postfix(NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton) =>
+        SetExpanded(__instance, charSelectButton.Character is ForefingerCharacter);
 
     private static void SetExpanded(NCharacterSelectScreen screen, bool expanded)
     {

@@ -1,101 +1,58 @@
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Commands;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Models.Potions;
+using STS2RitsuLib;
 using STS2RitsuLib.Patching.Models;
 
 namespace Forefinger.Game;
 
-// 手牌上限 = 原版常量 + 当前玩家的心理暗示层数（见 ForefingerHandLimit）。
+// 0.115.0 的这四个效果仍直接读取 CardPile.MaxCardsInHand，未列入 RitsuLib 0.6.26
+// 的 MaxHandSizePatchInstaller。后续框架接管时移除对应目标。
 public sealed class HandLimitPatch : IPatchMethod
 {
     public static string PatchId => "forefinger_hand_limit";
-    public static string Description => "Add Self Suggestion stacks to the hand size limit.";
+    public static string Description => "Use the effective hand size for additional card and potion effects.";
     public static bool IsCritical => false;
 
     public static ModPatchTarget[] GetTargets() =>
     [
-        PatchTarget.Getter<CardPile>(nameof(CardPile.MaxCardsInHand)),
+        PatchTarget.AsyncMethod<TheLovers>("OnPlay"),
+        PatchTarget.AsyncMethod<TheMoon>("OnPlay"),
+        PatchTarget.AsyncMethod<TheWorld>("OnPlay"),
+        PatchTarget.AsyncMethod<CrystallineEuphoria>("OnUse"),
     ];
 
-    public static void Postfix(ref int __result) =>
-        __result = ForefingerHandLimit.ApplySelfSuggestion(__result);
-}
-
-// 登记「此刻在算谁的手牌上限」。目标方法就是全游戏读取 CardPile.MaxCardsInHand 的全部位置，
-// 每一条都把该玩家的 Player 交给 ForefingerHandLimit，避免静态属性影响错误的人。
-public sealed class HandLimitScopePatch : IPatchMethod
-{
-    public static string PatchId => "forefinger_hand_limit_scope";
-    public static string Description => "Track which player's hand size limit is being read.";
-    public static bool IsCritical => false;
-
-    public static ModPatchTarget[] GetTargets() =>
-    [
-        // 引擎侧：抽牌、加牌到手牌、抽牌提示、回合开始。
-        PatchTarget.Method(
-            typeof(CardPileCmd),
-            nameof(CardPileCmd.Draw),
-            typeof(PlayerChoiceContext),
-            typeof(decimal),
-            typeof(Player),
-            typeof(bool)),
-        PatchTarget.Method(
-            typeof(CardPileCmd),
-            nameof(CardPileCmd.Add),
-            typeof(IEnumerable<CardModel>),
-            typeof(CardPile),
-            typeof(CardPilePosition),
-            typeof(AbstractModel),
-            typeof(bool)),
-        PatchTarget.Method(
-            typeof(CardPileCmd),
-            nameof(CardPileCmd.CheckIfDrawIsPossibleAndShowThoughtBubbleIfNot),
-            typeof(Player)),
-        PatchTarget.Method<CombatManager>(
-            nameof(CombatManager.SetupPlayerTurn),
-            typeof(Player),
-            typeof(HookPlayerChoiceContext)),
-
-        // 原版「抽到手牌满」类卡牌：都按打出者自己的手牌上限结算。
-        CardOnPlay<Anointed>(),
-        CardOnPlay<CrashLanding>(),
-        CardOnPlay<Dredge>(),
-        CardOnPlay<NeowsFury>(),
-        CardOnPlay<Pillage>(),
-        CardOnPlay<Scrawl>(),
-    ];
-
-    public static void Prefix(object[] __args) => ForefingerHandLimit.Begin(FindPlayer(__args));
-
-    // 目标方法签名各不相同：抽牌与回合开始直接给 Player，加牌给的是卡牌，原版卡给的是本次出牌。
-    private static ModPatchTarget CardOnPlay<TCard>()
-        where TCard : CardModel =>
-        PatchTarget.Method<TCard>(
-            "OnPlay",
-            typeof(PlayerChoiceContext),
-            typeof(CardPlay));
-
-    private static Player? FindPlayer(object[] args)
+    public static IEnumerable<CodeInstruction> Transpiler(
+        IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
     {
-        foreach (var arg in args)
+        var getter = AccessTools.PropertyGetter(typeof(CardPile), nameof(CardPile.MaxCardsInHand));
+        var limit = AccessTools.Method(typeof(RitsuLibFramework), nameof(RitsuLibFramework.GetMaxHandSize));
+        var code = instructions.ToList();
+        for (int i = 0; i < code.Count; i++)
         {
-            switch (arg)
+            var instruction = code[i];
+            // 其他模组可能已将该值传给自己的上限计算器，此时保留原有调用。
+            if (!instruction.Calls(getter) || (i + 1 < code.Count && code[i + 1].opcode == OpCodes.Call))
             {
-                case Player player:
-                    return player;
-                case CardPlay cardPlay:
-                    return cardPlay.Card?.Owner;
-                case CardModel card:
-                    return card.Owner;
-                case IEnumerable<CardModel> cards:
-                    return cards.FirstOrDefault()?.Owner;
+                yield return instruction;
+                continue;
             }
-        }
 
-        return null;
+            // 三张卡取自身的 Owner，药水取原版保存在异步状态机里的目标玩家。
+            var source = AccessTools.GetDeclaredFields(__originalMethod.DeclaringType)
+                .Single(f => f.FieldType == typeof(Player) || typeof(CardModel).IsAssignableFrom(f.FieldType));
+            yield return new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(instruction).MoveBlocksFrom(instruction);
+            yield return new CodeInstruction(OpCodes.Ldfld, source);
+            if (source.FieldType != typeof(Player))
+            {
+                yield return CodeInstruction.Call(typeof(CardModel), "get_Owner");
+            }
+            yield return new CodeInstruction(OpCodes.Call, limit);
+        }
     }
 }

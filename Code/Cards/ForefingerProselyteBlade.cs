@@ -55,7 +55,7 @@ public sealed class ForefingerProselyteBlade : ModCardTemplate
 
         // 第一行：随机对敌人造成 {CD} 伤害 1 次。
         await DamageCmd.Attack(DynamicVars.CalculatedDamage)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .TargetingRandomOpponents(combatState, allowDuplicates: true)
             .Execute(choiceContext);
 
@@ -68,7 +68,7 @@ public sealed class ForefingerProselyteBlade : ModCardTemplate
         await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
 
         await DamageCmd.Attack(DynamicVars.CalculatedDamage)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .TargetingRandomOpponents(combatState, allowDuplicates: true)
             .WithHitCount(DynamicVars.Repeat.IntValue)
             .Execute(choiceContext);
@@ -80,7 +80,8 @@ public sealed class ForefingerProselyteBlade : ModCardTemplate
                 creature,
                 DynamicVars.HpLoss.BaseValue,
                 ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
-                this);
+                this,
+                cardPlay);
         }
     }
 

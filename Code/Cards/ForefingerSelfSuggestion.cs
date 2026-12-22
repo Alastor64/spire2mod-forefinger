@@ -4,7 +4,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Forefinger.Characters;
-using Forefinger.Game;
+using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -64,7 +64,8 @@ public sealed class ForefingerSelfSuggestion : ModCardTemplate
             return false;
         }
 
-        if (!ForefingerHandLimit.IsHandFull(owner))
+        if (owner.PlayerCombatState?.Hand is not { } hand ||
+            hand.Cards.Count < RitsuLibFramework.GetMaxHandSize(owner))
         {
             return false;
         }

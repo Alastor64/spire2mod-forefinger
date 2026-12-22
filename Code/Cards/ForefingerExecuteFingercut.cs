@@ -47,7 +47,8 @@ public sealed class ForefingerExecuteFingercut : ForefingerDeadlineCard
                 targetCreature,
                 DynamicVars.HpLoss.BaseValue,
                 ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
-                this);
+                this,
+                cardPlay);
         }
     }
 

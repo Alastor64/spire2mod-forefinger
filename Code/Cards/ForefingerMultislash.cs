@@ -52,7 +52,7 @@ public sealed class ForefingerMultislash : ModCardTemplate
         }
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .TargetingRandomOpponents(combatState, allowDuplicates: true)
             .WithHitCount(DynamicVars.Repeat.IntValue)
             .Execute(choiceContext);

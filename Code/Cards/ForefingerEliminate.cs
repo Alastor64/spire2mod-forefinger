@@ -51,7 +51,7 @@ public sealed class ForefingerEliminate : ModCardTemplate
             .ToHashSet();
 
         var command = await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .TargetingAllOpponents(combatState)
             .WithHitCount(DynamicVars.Repeat.IntValue)
             .Execute(choiceContext);

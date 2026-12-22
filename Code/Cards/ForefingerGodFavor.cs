@@ -5,7 +5,6 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 using Forefinger.Characters;
-using Forefinger.Game;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -15,7 +14,7 @@ namespace Forefinger.Cards;
 // 眷顾：0 费稀有技能，对象自身。[消耗]；将随机[指令]加入手中直到塞满，升级后获得[固有]。
 //
 // 「塞满手中」照原版「潦草急就」的口径：目标张数 = 手牌上限 − 当前手牌数。打出中的这张牌
-// 此刻已经离开手牌、进了运行区，所以这里数到的就是剩余手牌；手牌上限走 ForefingerHandLimit，
+// 此刻已经离开手牌、进了运行区，所以这里数到的就是剩余手牌；手牌上限走 RitsuLib，
 // 与「心理暗示」共用同一个来源，加成自动生效。手牌已经满（差 0）时什么都不加。
 //
 // 随机指令直接从指令池取（CardPoolModel.AllCards）：以后往指令池加牌会自动进入随机范围，
@@ -43,7 +42,7 @@ public sealed class ForefingerGodFavor : ModCardTemplate
             return;
         }
 
-        int missing = ForefingerHandLimit.LimitFor(owner) - hand.Cards.Count;
+        int missing = RitsuLibFramework.GetMaxHandSize(owner) - hand.Cards.Count;
         if (missing <= 0)
         {
             return;

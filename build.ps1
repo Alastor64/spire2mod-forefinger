@@ -92,20 +92,40 @@ function Write-GodotPck {
 
 Set-Location $Root
 
-Write-Host "Building Forefinger ($Configuration)..."
-dotnet build .\Forefinger.csproj -c $Configuration
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet build failed with exit code $LASTEXITCODE."
-}
-
 $localProps = Join-Path $Root "local.props"
 if (-not (Test-Path $localProps)) {
     throw "Missing local.props. Copy local.props.template to local.props and set Sts2Dir."
 }
-$localPropsText = Get-Content $localProps -Raw
-$sts2Dir = [regex]::Match($localPropsText, '<Sts2Dir>(.*?)</Sts2Dir>').Groups[1].Value.Trim()
+$sts2Dir = ([xml](Get-Content -LiteralPath $localProps -Raw)).Project.PropertyGroup.Sts2Dir
 if ([string]::IsNullOrWhiteSpace($sts2Dir)) {
     throw "Could not read Sts2Dir from local.props."
+}
+
+# Steam updates the game independently of the RitsuLib API baseline.
+# Check both before dotnet build can copy the mod to the game directory.
+$baseline = ([xml](Get-Content -LiteralPath .\Forefinger.csproj -Raw)).Project.PropertyGroup
+$game = Get-Content -LiteralPath (Join-Path $sts2Dir 'release_info.json') -Raw | ConvertFrom-Json
+$runtimeDir = Join-Path $sts2Dir 'mods\STS2-RitsuLib'
+$runtime = Get-Content -LiteralPath (Join-Path $runtimeDir 'mod_manifest.json') -Raw | ConvertFrom-Json
+$mod = Get-Content -LiteralPath .\Forefinger.json -Raw | ConvertFrom-Json
+$dependency = $mod.dependencies | Where-Object id -eq 'STS2-RitsuLib'
+$api = $baseline.Sts2ApiVersion
+$apiDir = Join-Path $runtimeDir "compat\$api"
+if ($game.version -ne "v$($baseline.Sts2GameVersion)") {
+    throw "Installed game $($game.version) differs from the pinned v$($baseline.Sts2GameVersion). See COMPATIBILITY.md."
+}
+if ($runtime.id -ne 'STS2-RitsuLib' -or $runtime.version -ne $baseline.RitsuLibVersion -or
+    $runtime.min_game_version -ne $mod.min_game_version -or
+    $dependency.min_version -ne $baseline.RitsuLibVersion -or
+    -not (Test-Path -LiteralPath (Join-Path $runtimeDir 'STS2-RitsuLib.dll') -PathType Leaf) -or
+    -not (Test-Path -LiteralPath (Join-Path $apiDir 'STS2-RitsuLib.Runtime.dll') -PathType Leaf) -or
+    (Get-Content -LiteralPath (Join-Path $apiDir 'compat-target.txt') -Raw).Trim() -ne $api) {
+    throw "Expected RitsuLib $($baseline.RitsuLibVersion) for API $api. Check the installed runtime and Forefinger.json."
+}
+Write-Host "Building Forefinger ($Configuration) for $($game.version), API $api, RitsuLib $($runtime.version)..."
+dotnet build .\Forefinger.csproj -c $Configuration -p:RestoreLockedMode=true
+if ($LASTEXITCODE -ne 0) {
+    throw "dotnet build failed with exit code $LASTEXITCODE."
 }
 $modOutputDir = Join-Path $sts2Dir "mods\Forefinger"
 

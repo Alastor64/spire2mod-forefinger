@@ -46,7 +46,7 @@ public sealed class ForefingerToWhereThePrescriptPoints : ModCardTemplate
 
         var hitCount = CardIdentity.IsHandSingleton(Owner) ? 2 : 1;
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .Targeting(cardPlay.Target)
             .WithHitCount(hitCount)
             .Execute(choiceContext);

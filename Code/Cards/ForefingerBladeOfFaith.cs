@@ -66,7 +66,7 @@ public sealed class ForefingerBladeOfFaith : ModCardTemplate
         }
 
         await DamageCmd.Attack(DynamicVars.CalculatedDamage)
-            .FromCard(this)
+            .FromCard(this, cardPlay)
             .Targeting(cardPlay.Target)
             .Execute(choiceContext);
     }

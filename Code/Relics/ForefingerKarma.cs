@@ -29,7 +29,7 @@ public sealed class ForefingerKarma : ModRelicTemplate
     ];
 
     // 不进入普通遗物池，只作为食指开局自动获得的事件遗物出现。
-    public override bool IsAllowed(IRunState runState) => false;
+    protected override bool IsAllowedInternal(IRunState runState) => false;
 
     public static async Task AddKarma(PlayerChoiceContext choiceContext, Player player, int amount)
     {
@@ -74,6 +74,6 @@ public sealed class ForefingerKarma : ModRelicTemplate
             return;
         }
 
-        await CreatureCmd.LoseMaxHp(choiceContext, creature, loss, isFromCard: false);
+        await CreatureCmd.LoseMaxHp(choiceContext, creature, loss, cardSource: null);
     }
 }
