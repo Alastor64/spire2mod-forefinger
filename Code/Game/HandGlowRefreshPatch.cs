@@ -1,18 +1,19 @@
+using Godot;
+using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using STS2RitsuLib.Patching.Models;
+using Forefinger.Cards;
 
 namespace Forefinger.Game;
 
-// 手牌发光若依赖「悬停敌人」（如斩杀指令），原版只在状态变化时刷新发光
-// （NHandCardHolder.UpdateCard），悬停变化不会触发刷新，导致悬停到新敌人时
-// 发光停留在旧状态。这里在悬停进入/离开生物、以及瞄准结束时请求重刷手牌发光；
-// 请求由 HandCards 合并成每帧一次，瞄准时鼠标连续扫过多个敌人也不会反复整手重刷。
-// 注意：拖出瞄准中的卡牌会被移入 _holdersAwaitingQueue，不在 Hand.Holders 里，
-// 所以刷新集合要把这些额外来源一并纳入，否则被拖的那张卡永远刷不到。
+// 手牌变化和升级已由 CombatStateTracker 通知 NPlayerHand 刷新，包括满手减费和独一金光。
+// 只有「斩杀指令」还依赖悬停目标。沿用原版 UpdateCard，保留可打出判定和高亮动画。
 public sealed class HandGlowRefreshPatch : IPatchMethod
 {
+    private static bool _refreshQueued;
+
     public static string PatchId => "forefinger_hand_glow_refresh";
-    public static string Description => "Refresh in-hand card glow when hovering creatures or finishing targeting.";
+    public static string Description => "Refresh Prescript of Beheading when hovering creatures or finishing targeting.";
     public static bool IsCritical => false;
 
     public static ModPatchTarget[] GetTargets() =>
@@ -22,5 +23,58 @@ public sealed class HandGlowRefreshPatch : IPatchMethod
         PatchTarget.Method<NTargetManager>(nameof(NTargetManager.FinishTargeting), typeof(bool)),
     ];
 
-    public static void Postfix() => HandCards.RequestRefresh();
+    public static void Postfix()
+    {
+        if (_refreshQueued)
+        {
+            return;
+        }
+
+        // 同帧离开旧目标、进入新目标时，只对最终目标判定一次。
+        _refreshQueued = true;
+        Callable.From(RefreshTargetGlows).CallDeferred();
+    }
+
+    private static void RefreshTargetGlows()
+    {
+        _refreshQueued = false;
+        try
+        {
+            if (NPlayerHand.Instance is not { } hand)
+            {
+                return;
+            }
+
+            // 拖出的牌可能已离开手牌容器。焦点也可能指向前两组中的同一张牌。
+            var holders = hand.Holders;
+            var awaiting = hand._holdersAwaitingQueue;
+            foreach (var holder in holders)
+            {
+                RefreshIfTargetDependent(holder);
+            }
+            foreach (var holder in awaiting)
+            {
+                if (!holders.Contains(holder))
+                {
+                    RefreshIfTargetDependent(holder);
+                }
+            }
+            if (hand.FocusedHolder is { } focused && !holders.Contains(focused) && !awaiting.Contains(focused))
+            {
+                RefreshIfTargetDependent(focused);
+            }
+        }
+        catch (Exception ex)
+        {
+            Entry.Logger.Error($"Forefinger: 刷新斩杀指令发光失败：{ex}");
+        }
+    }
+
+    private static void RefreshIfTargetDependent(NHandCardHolder holder)
+    {
+        if (holder.CardModel is ForefingerPrescriptOfBeheading)
+        {
+            holder.UpdateCard();
+        }
+    }
 }

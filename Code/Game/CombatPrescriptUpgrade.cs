@@ -108,9 +108,8 @@ internal static class CombatPrescriptUpgrade
         _upgrading = true;
         try
         {
-            // None：整批升级不弹升级预览，只让卡面自己变成升级状态。
+            // 保留原版 Upgraded 事件的闪光和手牌刷新，None 只关闭升级预览。
             CardCmd.Upgrade(cards, CardPreviewStyle.None);
-            HandCards.RequestRefresh();
         }
         finally
         {

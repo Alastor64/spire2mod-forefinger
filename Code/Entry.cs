@@ -49,10 +49,6 @@ public static class Entry
         handLimitPatcher.RegisterPatch<HandLimitPatch>();
         handLimitPatcher.PatchAll();
 
-        var handVisualPatcher = RitsuLibFramework.CreatePatcher(ModId, "hand_visual_refresh");
-        handVisualPatcher.RegisterPatch<HandVisualRefreshPatch>();
-        handVisualPatcher.PatchAll();
-
         var deadlineCostPatcher = RitsuLibFramework.CreatePatcher(ModId, "deadline_cost");
         deadlineCostPatcher.RegisterPatch<DeadlineCostPatch>();
         deadlineCostPatcher.PatchAll();

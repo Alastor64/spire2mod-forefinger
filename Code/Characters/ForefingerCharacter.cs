@@ -1,5 +1,9 @@
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
+using Forefinger.Enchantments;
+using Forefinger.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Characters;
 
@@ -22,6 +26,15 @@ public sealed class ForefingerCharacter
 
     // 不提供贴图/场景，缺失资源一律从占位角色（铁甲战士）回退。
     public override string? PlaceholderCharacterId => "ironclad";
+
+    // 随角色预载战斗中反复用到的图标。沿用模型解析出的路径，包括当前的占位图。
+    protected override IEnumerable<string> ExtraAssetPaths =>
+    [
+        .. base.ExtraAssetPaths,
+        ModelDb.Enchantment<ForefingerSturdy>().IconPath,
+        ModelDb.Power<VigorPower>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerNextExecution>().ResolvedBigIconPath,
+    ];
 
     // 不参与原版 epoch/timeline 解锁流程，可直接从角色选择界面开始游戏。
     public override bool RequiresEpochAndTimeline => false;

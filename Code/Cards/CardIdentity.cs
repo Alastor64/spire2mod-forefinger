@@ -10,26 +10,34 @@ namespace Forefinger.Cards;
 // 具体内容（含任何临时修改）以及类（代码中）。
 internal static class CardIdentity
 {
-    public static bool IsHandSingleton(Player player)
+    public static bool IsHandSingleton(Player player) =>
+        player.PlayerCombatState?.Hand is not { } hand || IsSingleton([hand]);
+
+    // 发光预判：只排除即将进入运行区的这一张，保留其他同名牌。
+    public static bool IsHandSingletonExcluding(CardModel self) =>
+        self.Owner?.PlayerCombatState?.Hand is not { } hand || IsSingleton([hand], self);
+
+    // 卡组独一和「苦行之刃」的伤害都计入运行区，不计消耗堆。
+    public static bool IsDeckSingleton(Player player) =>
+        player.PlayerCombatState is not { } state ||
+        IsSingleton([state.DrawPile, state.Hand, state.PlayPile, state.DiscardPile]);
+
+    public static int GetDeckCount(Player? player) =>
+        player?.PlayerCombatState is { } state
+            ? state.DrawPile.Cards.Count + state.Hand.Cards.Count +
+              state.PlayPile.Cards.Count + state.DiscardPile.Cards.Count
+            : 0;
+
+    // 直接比较各堆的卡牌，避免每次发光判定都复制手牌或拼出完整卡组。
+    private static bool IsSingleton(ReadOnlySpan<CardPile> piles, CardModel? excluded = null)
     {
-        var playerCombatState = player.PlayerCombatState;
-        if (playerCombatState is null)
+        for (int p = 0; p < piles.Length; p++)
         {
-            return true;
-        }
-
-        var handPile = playerCombatState.Hand;
-        if (handPile is null)
-        {
-            return true;
-        }
-
-        var hand = handPile.Cards;
-        for (int i = 0; i < hand.Count; i++)
-        {
-            for (int j = i + 1; j < hand.Count; j++)
+            var cards = piles[p].Cards;
+            for (int i = 0; i < cards.Count; i++)
             {
-                if (AreIdentical(hand[i], hand[j]))
+                var card = cards[i];
+                if (!ReferenceEquals(card, excluded) && HasLaterMatch(card, piles[p..], i + 1, excluded))
                 {
                     return false;
                 }
@@ -39,70 +47,23 @@ internal static class CardIdentity
         return true;
     }
 
-    // 判断「这张牌被打出后，剩余手牌是否独一」。
-    // 与 IsHandSingleton 的区别：会把手牌里的 self 自己排除掉，
-    // 因为打出时它会进入运行区、不再计入判定范围。
-    public static bool IsHandSingletonExcluding(CardModel self)
+    // 本堆从下一张开始比较，后面的牌堆从头比较，每对牌最多检查一次。
+    private static bool HasLaterMatch(CardModel card, ReadOnlySpan<CardPile> piles, int start, CardModel? excluded)
     {
-        var handPile = self.Owner?.PlayerCombatState?.Hand;
-        if (handPile is null)
+        foreach (var pile in piles)
         {
-            return true;
-        }
-
-        var cards = handPile.Cards
-            .Where(card => !ReferenceEquals(card, self))
-            .ToList();
-
-        for (int i = 0; i < cards.Count; i++)
-        {
-            for (int j = i + 1; j < cards.Count; j++)
+            var cards = pile.Cards;
+            for (int i = start; i < cards.Count; i++)
             {
-                if (AreIdentical(cards[i], cards[j]))
+                if (!ReferenceEquals(cards[i], excluded) && AreIdentical(card, cards[i]))
                 {
-                    return false;
+                    return true;
                 }
             }
+            start = 0;
         }
 
-        return true;
-    }
-
-    // 判断当前卡组（抽牌堆+手牌+运行区+弃牌堆，不含消耗堆）是否独一。
-    // 打出「苦行之刃」时本牌从手牌进入运行区，两处都计入卡组，判定结果与在手牌时一致。
-    public static bool IsDeckSingleton(Player player)
-    {
-        var playerCombatState = player.PlayerCombatState;
-        if (playerCombatState is null)
-        {
-            return true;
-        }
-
-        var deck = GetDeckCards(playerCombatState);
-        for (int i = 0; i < deck.Count; i++)
-        {
-            for (int j = i + 1; j < deck.Count; j++)
-            {
-                if (AreIdentical(deck[i], deck[j]))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    // {CD}：当前卡组牌数 = 抽牌堆+手牌+运行区+弃牌堆（不含消耗堆），
-    // 与 keywords.md 中 [卡组独一]/{CD} 的定义一致。
-    public static int GetDeckCount(Player? player)
-    {
-        if (player?.PlayerCombatState is not { } playerCombatState)
-        {
-            return 0;
-        }
-
-        return GetDeckCards(playerCombatState).Count;
+        return false;
     }
 
     public static bool AreIdentical(CardModel a, CardModel b)
@@ -151,10 +112,9 @@ internal static class CardIdentity
             return false;
         }
 
-        var byName = b.Values.ToDictionary(v => v.Name);
         foreach (var va in a.Values)
         {
-            if (!byName.TryGetValue(va.Name, out var vb))
+            if (!b.TryGetValue(va.Name, out var vb))
             {
                 return false;
             }
@@ -166,23 +126,5 @@ internal static class CardIdentity
         }
 
         return true;
-    }
-
-    private static List<CardModel> GetDeckCards(PlayerCombatState playerCombatState)
-    {
-        var deck = new List<CardModel>();
-        AddPile(deck, playerCombatState.DrawPile);
-        AddPile(deck, playerCombatState.Hand);
-        AddPile(deck, playerCombatState.PlayPile);
-        AddPile(deck, playerCombatState.DiscardPile);
-        return deck;
-    }
-
-    private static void AddPile(List<CardModel> cards, CardPile? pile)
-    {
-        if (pile is not null)
-        {
-            cards.AddRange(pile.Cards);
-        }
     }
 }
