@@ -7,15 +7,40 @@ namespace Forefinger.Cards;
 
 // “独一”判定工具。
 // 按 keywords.md 的定义：两张牌“完全相同”需要比较升级状态、附魔、
-// 具体内容（含任何临时修改）以及类（代码中）。
+// 当前费用、具体内容（含任何临时修改）以及类（代码中）。
 internal static class CardIdentity
 {
+    // 仅在同步计算金光时让费用钩子看到离手后的顺序，不改动实际手牌。
+    [field: ThreadStatic]
+    internal static CardModel? PreviewedPlay { get; private set; }
+
     public static bool IsHandSingleton(Player player) =>
         player.PlayerCombatState?.Hand is not { } hand || IsSingleton([hand]);
 
     // 发光预判：只排除即将进入运行区的这一张，保留其他同名牌。
-    public static bool IsHandSingletonExcluding(CardModel self) =>
-        self.Owner?.PlayerCombatState?.Hand is not { } hand || IsSingleton([hand], self);
+    public static bool IsHandSingletonExcluding(CardModel self) => PreviewSingleton(self, handOnly: true);
+
+    // 进入运行区的牌仍计入卡组，但不再占据手牌位置。
+    public static bool IsDeckSingletonAfterPlaying(CardModel self) => PreviewSingleton(self, handOnly: false);
+
+    private static bool PreviewSingleton(CardModel self, bool handOnly)
+    {
+        if (self.Owner?.PlayerCombatState is not { } state)
+        {
+            return true;
+        }
+
+        var previous = PreviewedPlay;
+        try
+        {
+            PreviewedPlay = self;
+            return handOnly ? IsSingleton([state.Hand], self) : IsDeckSingleton(self.Owner);
+        }
+        finally
+        {
+            PreviewedPlay = previous;
+        }
+    }
 
     // 卡组独一和「苦行之刃」的伤害都计入运行区，不计消耗堆。
     public static bool IsDeckSingleton(Player player) =>
@@ -92,7 +117,29 @@ internal static class CardIdentity
         }
 
         // 具体内容（含任何临时修改内容）
-        return SameDynamicVars(a.DynamicVars, b.DynamicVars);
+        return SameDynamicVars(a.DynamicVars, b.DynamicVars) && SameCost(a, b);
+    }
+
+    // X 费按费用类型比较，不把剩余能量当成固定费用。指令期限按锁定费用比较。
+    private static bool SameCost(CardModel a, CardModel b)
+    {
+        if (a.EnergyCost.CostsX != b.EnergyCost.CostsX || a.HasStarCostX != b.HasStarCostX)
+        {
+            return false;
+        }
+
+        return (a.EnergyCost.CostsX || EnergyCost(a) == EnergyCost(b)) &&
+               (a.HasStarCostX || StarCost(a) == StarCost(b));
+
+        static int EnergyCost(CardModel card) => card is ForefingerDeadlineCard
+            ? card.EnergyCost.Canonical
+            : card.EnergyCost.GetWithModifiers(CostModifiers.All);
+
+        static int StarCost(CardModel card)
+        {
+            int cost = card.CurrentStarCost;
+            return cost < 0 ? cost : card.GetStarCostWithModifiers();
+        }
     }
 
     private static bool SameEnchantment(EnchantmentModel? a, EnchantmentModel? b)

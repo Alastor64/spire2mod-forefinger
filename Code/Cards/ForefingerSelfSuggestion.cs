@@ -64,8 +64,17 @@ public sealed class ForefingerSelfSuggestion : ModCardTemplate
             return false;
         }
 
-        if (owner.PlayerCombatState?.Hand is not { } hand ||
-            hand.Cards.Count < RitsuLibFramework.GetMaxHandSize(owner))
+        if (owner.PlayerCombatState?.Hand is not { } hand)
+        {
+            return false;
+        }
+
+        int count = hand.Cards.Count;
+        if (CardIdentity.PreviewedPlay is { } played && hand.Cards.Contains(played))
+        {
+            count--;
+        }
+        if (count < RitsuLibFramework.GetMaxHandSize(owner))
         {
             return false;
         }

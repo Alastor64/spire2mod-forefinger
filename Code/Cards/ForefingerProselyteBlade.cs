@@ -28,7 +28,7 @@ public sealed class ForefingerProselyteBlade : ModCardTemplate
 
     // 卡组独一满足时发光（金色），提示玩家此时打出能触发额外效果。
     protected override bool ShouldGlowGoldInternal =>
-        CardIdentity.IsDeckSingleton(Owner);
+        CardIdentity.IsDeckSingletonAfterPlaying(this);
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
