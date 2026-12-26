@@ -44,6 +44,11 @@ public static class Entry
         handGlowPatcher.RegisterPatch<HandGlowRefreshPatch>();
         handGlowPatcher.PatchAll();
 
+        var rightPatcher = RitsuLibFramework.CreatePatcher(ModId, "right");
+        rightPatcher.RegisterPatch<RightHandPatch>();
+        rightPatcher.RegisterPatch<RightHandPatch.TurnEndPatch>();
+        rightPatcher.PatchAll();
+
         // 「心理暗示」通过 RitsuLib 修改上限。这里只补框架尚未覆盖的读取点。
         var handLimitPatcher = RitsuLibFramework.CreatePatcher(ModId, "hand_limit");
         handLimitPatcher.RegisterPatch<HandLimitPatch>();
