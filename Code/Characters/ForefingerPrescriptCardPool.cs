@@ -1,4 +1,10 @@
 using Godot;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Factories;
+using MegaCrit.Sts2.Core.Models;
+using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -17,4 +23,30 @@ public sealed class ForefingerPrescriptCardPool : TypeListCardPoolModel
     public override Color EnergyOutlineColor => new(0.20f, 0.08f, 0.05f);
 
     public override bool IsColorless => true;
+
+    internal static async Task AddRandomToHand(
+        Player owner, int count, string rngKey, CardRarity? rarity = null)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+
+        if (ModelDb.AllCardPools.OfType<ForefingerPrescriptCardPool>().FirstOrDefault() is not { } pool)
+        {
+            Entry.Logger.Error($"{rngKey}：找不到指令池，跳过生成指令。");
+            return;
+        }
+
+        var candidates = pool.AllCards.Where(card => rarity is null || card.Rarity == rarity).ToList();
+        if (candidates.Count == 0)
+        {
+            return;
+        }
+
+        // 各张来源牌使用独立的玩家随机序列，原版工厂逐张等概率抽取，允许重复。
+        var rng = RitsuLibFramework.GetModPlayerRng(owner, Entry.ModId, rngKey);
+        var generated = CardFactory.GetForCombat(owner, candidates, count, rng);
+        await CardPileCmd.AddGeneratedCardsToCombat(generated, PileType.Hand, owner, CardPilePosition.Random);
+    }
 }
