@@ -1,27 +1,40 @@
 using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Rooms;
 
 namespace Forefinger.Game;
 
-// 追踪「指令预览」在本场战斗临时施加的附魔，战斗结束时统一清除，
-// 从而把 Sharp/Nimble 这种永久附魔变成“仅限本场战斗”的临时强化。
-// 用 ConditionalWeakTable 以战斗状态为键，战斗结束后不会泄漏卡牌引用。
+// 「指令预览」和「负隅顽抗」共用的临时附魔，战斗结束时统一清除。
 internal static class CombatEnchantTracker
 {
     private static readonly ConditionalWeakTable<ICombatState, List<CardModel>> TempEnchanted = new();
 
-    public static void Track(ICombatState combatState, CardModel card)
+    public static bool TryEnchantRandom<T>(Player player, Rng rng, CardType type, int amount)
+        where T : EnchantmentModel
     {
-        if (!TempEnchanted.TryGetValue(combatState, out var cards))
+        if (player.PlayerCombatState is not { } piles || player.Creature.CombatState is not { } combat)
         {
-            cards = new List<CardModel>();
-            TempEnchanted.Add(combatState, cards);
+            return false;
         }
 
-        cards.Add(card);
+        // 保持「指令预览」原有的选牌顺序，排除正在结算和已消耗的牌。
+        var enchantment = ModelDb.Enchantment<T>();
+        var candidates = piles.DrawPile.Cards.Concat(piles.DiscardPile.Cards).Concat(piles.Hand.Cards)
+            .Where(card => card.Type == type && card.Enchantment is null && enchantment.CanEnchant(card))
+            .ToList();
+        if (candidates.Count == 0 || rng.NextItem(candidates) is not { } target
+            || CardCmd.Enchant<T>(target, amount) is null)
+        {
+            return false;
+        }
+
+        TempEnchanted.GetOrCreateValue(combat).Add(target);
+        return true;
     }
 
     public static void OnCombatEnded(CombatRoom room)
