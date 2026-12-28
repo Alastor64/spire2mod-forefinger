@@ -14,11 +14,15 @@ internal static class CardIdentity
     [field: ThreadStatic]
     internal static CardModel? PreviewedPlay { get; private set; }
 
+    // 魔怔只覆盖手牌条件和金光，不改变卡组独一和实际重复牌判定。
+    private static bool HasObsession(Player? player) => player?.Creature?.HasPower<Powers.ForefingerObsession>() == true;
+
     public static bool IsHandSingleton(Player player) =>
-        player.PlayerCombatState?.Hand is not { } hand || IsSingleton([hand]);
+        player.PlayerCombatState?.Hand is not { } hand || HasObsession(player) || IsSingleton([hand]);
 
     // 发光预判：只排除即将进入运行区的这一张，保留其他同名牌。
-    public static bool IsHandSingletonExcluding(CardModel self) => PreviewSingleton(self, handOnly: true);
+    public static bool IsHandSingletonExcluding(CardModel self) =>
+        HasObsession(self.Owner) || PreviewSingleton(self, handOnly: true);
 
     // 进入运行区的牌仍计入卡组，但不再占据手牌位置。
     public static bool IsDeckSingletonAfterPlaying(CardModel self) => PreviewSingleton(self, handOnly: false);

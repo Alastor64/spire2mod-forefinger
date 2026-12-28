@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Enchantments;
 using Forefinger.Characters;
 using Forefinger.Enchantments;
@@ -11,13 +12,13 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Forefinger.Cards;
 
-// 指令预览：固有，打出后随机给卡组中一张未附魔的攻击牌附「锋利 1」、
-// 一张未附魔的技能牌附「坚固 1」，然后消耗。升级后额外抽一张牌。
-// 附魔仅在本场战斗内生效，战斗结束统一清除。
+// 基础稀有度配合标签，涵盖各角色的打击、防御，排除双重打击等同标签牌。
 [RegisterCard(typeof(ForefingerCardPool))]
 [RegisterCharacterStarterCard(typeof(ForefingerCharacter), 1)]
 public sealed class ForefingerSkimPrescript : ModCardTemplate
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         CardKeyword.Innate,
@@ -38,12 +39,11 @@ public sealed class ForefingerSkimPrescript : ModCardTemplate
 
         var rng = RitsuLibFramework.GetModPlayerRng(Owner, Entry.ModId, nameof(ForefingerSkimPrescript));
 
-        CombatEnchantTracker.TryEnchantRandom<Sharp>(Owner, rng, CardType.Attack, 1);
-        CombatEnchantTracker.TryEnchantRandom<ForefingerSturdy>(Owner, rng, CardType.Skill, 1);
+        CombatEnchantTracker.TryEnchantRandom<Sharp>(Owner, rng, CardType.Attack, 1, CardTag.Strike);
+        CombatEnchantTracker.TryEnchantRandom<ForefingerSturdy>(Owner, rng, CardType.Skill, 1, CardTag.Defend);
 
-        if (IsUpgraded)
-        {
-            await CardPileCmd.Draw(choiceContext, 1, Owner);
-        }
+        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.IntValue, Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
 }
