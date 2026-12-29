@@ -34,6 +34,9 @@ public sealed class ForefingerCharacter
         ModelDb.Enchantment<ForefingerSturdy>().IconPath,
         ModelDb.Power<VigorPower>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerNextExecution>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerVigil>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerVigilPlus>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerThePrescriptsTarget>().ResolvedBigIconPath,
     ];
 
     // 不参与原版 epoch/timeline 解锁流程，可直接从角色选择界面开始游戏。

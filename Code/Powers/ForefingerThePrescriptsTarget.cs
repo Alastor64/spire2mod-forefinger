@@ -20,6 +20,9 @@ public sealed class ForefingerThePrescriptsTarget : ModPowerTemplate
     private const int PercentPerHit = 5;
     private int _hits;
 
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/the_prescripts_target.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Single;
     protected override IEnumerable<string> RegisteredKeywordIds => [ForefingerKeywords.ThePrescriptsTargetId];
