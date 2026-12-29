@@ -1,4 +1,8 @@
 {
+  "FOREFINGER_KEYWORD_THE_PRESCRIPTS_TARGET.title": "指令对象",
+  "FOREFINGER_KEYWORD_THE_PRESCRIPTS_TARGET.description": "本回合每次攻击此敌人，使其受到的攻击伤害增加5%。每次攻击其他敌人，使其受到的攻击伤害减少5%，最低降至0。\n[red]命运已定，不可改变[/red]\n已有指令对象时，再次施加会失败，并将一张执行-断指加入施加者手中。",
+  "FOREFINGER_KEYWORD_RETRIBUTION.title": "神罚",
+  "FOREFINGER_KEYWORD_RETRIBUTION.description": "每当获得格挡，失去等同于所获格挡两倍的生命。回合结束时层数减1。",
   "FOREFINGER_KEYWORD_HAND_SINGLETON.title": "手牌独一",
   "FOREFINGER_KEYWORD_HAND_SINGLETON.description": "手中没有完全相同的牌",
   "FOREFINGER_KEYWORD_DECK_SINGLETON.title": "卡组独一",

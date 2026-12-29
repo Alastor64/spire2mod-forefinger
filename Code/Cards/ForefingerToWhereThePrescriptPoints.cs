@@ -15,6 +15,7 @@ namespace Forefinger.Cards;
 // 升级后伤害 6 → 9。
 [RegisterCard(typeof(ForefingerCardPool))]
 [RegisterCharacterStarterCard(typeof(ForefingerCharacter), 1)]
+[RegisterArchaicToothTranscendence(typeof(ForefingerSlayWhereThePrescriptLeads))]
 public sealed class ForefingerToWhereThePrescriptPoints : ModCardTemplate
 {
     private const int BaseDamage = 6;

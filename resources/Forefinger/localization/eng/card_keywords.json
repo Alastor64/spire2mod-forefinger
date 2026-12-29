@@ -1,4 +1,8 @@
 {
+  "FOREFINGER_KEYWORD_THE_PRESCRIPTS_TARGET.title": "The Prescript's Target",
+  "FOREFINGER_KEYWORD_THE_PRESCRIPTS_TARGET.description": "Each hit on this enemy increases attack damage taken by 5% this turn. Each hit on another enemy decreases it by 5%, to a minimum of 0 damage.\n[red]Fate is sealed and cannot be changed.[/red]\nIf a target already exists, reapplying this fails and adds Execute Fingercut to the applying player's hand.",
+  "FOREFINGER_KEYWORD_RETRIBUTION.title": "Retribution",
+  "FOREFINGER_KEYWORD_RETRIBUTION.description": "Whenever this enemy gains Block, it loses twice that much HP. Loses 1 stack at the end of each turn.",
   "FOREFINGER_KEYWORD_HAND_SINGLETON.title": "Hand Singleton",
   "FOREFINGER_KEYWORD_HAND_SINGLETON.description": "No two cards in your hand are identical.",
   "FOREFINGER_KEYWORD_DECK_SINGLETON.title": "Deck Singleton",

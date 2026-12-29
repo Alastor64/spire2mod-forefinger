@@ -13,6 +13,8 @@ namespace Forefinger.Keywords;
 [RegisterOwnedCardKeyword("Unlocking")]
 [RegisterOwnedCardKeyword("BladeUnlocked")]
 [RegisterOwnedCardKeyword("Sturdy")]
+[RegisterOwnedCardKeyword("ThePrescriptsTarget")]
+[RegisterOwnedCardKeyword("Retribution")]
 public sealed class ForefingerKeywords
 {
     public const string HandSingletonId = "FOREFINGER_KEYWORD_HAND_SINGLETON";
@@ -23,4 +25,6 @@ public sealed class ForefingerKeywords
     public const string UnlockingId = "FOREFINGER_KEYWORD_UNLOCKING";
     public const string BladeUnlockedId = "FOREFINGER_KEYWORD_BLADE_UNLOCKED";
     public const string SturdyId = "FOREFINGER_KEYWORD_STURDY";
+    public const string ThePrescriptsTargetId = "FOREFINGER_KEYWORD_THE_PRESCRIPTS_TARGET";
+    public const string RetributionId = "FOREFINGER_KEYWORD_RETRIBUTION";
 }
