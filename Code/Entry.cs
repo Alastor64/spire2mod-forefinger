@@ -62,6 +62,7 @@ public static class Entry
         karmaPatcher.RegisterPatch<KarmaAtRunStartPatch>();
         karmaPatcher.PatchAll();
 
+        CombatManager.Instance.CombatSetUp += Cards.ForefingerSlashTimes.OnCombatSetUp;
         CombatManager.Instance.CombatEnded += CombatEnchantTracker.OnCombatEnded;
         CombatManager.Instance.CombatEnded += CombatPrescriptUpgrade.OnCombatEnded;
 

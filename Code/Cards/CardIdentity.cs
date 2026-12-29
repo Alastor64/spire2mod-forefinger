@@ -121,6 +121,11 @@ internal static class CardIdentity
         }
 
         // 具体内容（含任何临时修改内容）
+        if (a is ForefingerSlashTimes left && b is ForefingerSlashTimes right && left.Remaining != right.Remaining)
+        {
+            return false;
+        }
+
         return SameDynamicVars(a.DynamicVars, b.DynamicVars) && SameCost(a, b);
     }
 

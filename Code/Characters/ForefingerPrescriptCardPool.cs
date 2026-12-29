@@ -1,3 +1,4 @@
+using Forefinger.Cards;
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -23,6 +24,23 @@ public sealed class ForefingerPrescriptCardPool : TypeListCardPoolModel
     public override Color EnergyOutlineColor => new(0.20f, 0.08f, 0.05f);
 
     public override bool IsColorless => true;
+
+    // 巡视和指令所料都在结算时判定一次。第一张新牌入手后不再重判。
+    internal static async Task AddForHandSingleton<T>(Player owner, int count, string rngKey)
+        where T : ForefingerDeadlineCard
+    {
+        if (!CardIdentity.IsHandSingleton(owner))
+        {
+            await AddRandomToHand(owner, count, rngKey, CardRarity.Common);
+            return;
+        }
+
+        if (owner.Creature.CombatState is { } combat)
+        {
+            var cards = Enumerable.Range(0, count).Select(_ => combat.CreateCard<T>(owner));
+            await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, owner, CardPilePosition.Random);
+        }
+    }
 
     internal static async Task AddRandomToHand(
         Player owner, int count, string rngKey, CardRarity? rarity = null)
