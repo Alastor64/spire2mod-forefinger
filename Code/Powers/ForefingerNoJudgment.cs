@@ -13,6 +13,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerNoJudgment : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/no_judgment.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override bool AllowNegative => false;
