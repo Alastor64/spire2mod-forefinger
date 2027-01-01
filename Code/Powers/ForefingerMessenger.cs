@@ -16,6 +16,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerMessenger : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/messenger.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
     public override bool AllowNegative => false;

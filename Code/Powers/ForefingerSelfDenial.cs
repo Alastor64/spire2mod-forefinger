@@ -11,6 +11,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerSelfDenial : ForefingerTurnPlayPower
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/self_denial.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     protected override IEnumerable<string> RegisteredKeywordIds => [ForefingerKeywords.PrescriptId];
 

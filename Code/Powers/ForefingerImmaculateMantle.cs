@@ -12,6 +12,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerImmaculateMantle : ForefingerHandEntryPower<int>
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/immaculate_mantle.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => GetTips();
 
     internal static IEnumerable<IHoverTip> GetTips() =>
