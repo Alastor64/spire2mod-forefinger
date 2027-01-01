@@ -13,6 +13,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerObsession : ForefingerHandEntryPower<int>
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/obsession.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     protected override IEnumerable<string> RegisteredKeywordIds => [ForefingerKeywords.HandSingletonId];
 
     // 只与新入手的牌比较。即使手里已有多张相同牌，也只结算一次伤害。
