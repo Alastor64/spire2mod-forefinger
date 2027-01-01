@@ -14,6 +14,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerSelfSuggestion : ModPowerTemplate, IMaxHandSizeModifier
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/self_suggestion.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override bool AllowNegative => true;
