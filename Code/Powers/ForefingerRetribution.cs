@@ -12,6 +12,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerRetribution : ForefingerRoundPower
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/retribution.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Debuff;
     protected override IEnumerable<string> RegisteredKeywordIds => [ForefingerKeywords.RetributionId];
 

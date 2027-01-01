@@ -34,6 +34,7 @@ public sealed class ForefingerCharacter
         ModelDb.Enchantment<ForefingerSturdy>().IconPath,
         ModelDb.Power<VigorPower>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerMessenger>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerRetribution>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerNextExecution>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerAbsentminded>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerTrembling>().ResolvedBigIconPath,
