@@ -16,6 +16,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerAddict : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/addict.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override bool AllowNegative => false;
