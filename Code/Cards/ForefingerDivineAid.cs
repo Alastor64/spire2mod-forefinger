@@ -3,7 +3,6 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -15,7 +14,6 @@ public sealed class ForefingerDivineAid : ModCardTemplate
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Retain)];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
 
     public ForefingerDivineAid()
         : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true)
@@ -26,13 +24,20 @@ public sealed class ForefingerDivineAid : ModCardTemplate
     {
         var creature = Owner.Creature;
         await PowerCmd.Apply<RetainHandPower>(choiceContext, creature, 1, creature, this);
-        var aid = await PowerCmd.Apply<Powers.ForefingerDivineAid>(
-            choiceContext, creature, DynamicVars.Cards.BaseValue, creature, this);
-        if (aid is not null)
+        await ApplyAid(1);
+        if (IsUpgraded)
         {
-            aid.Source = cardPlay;
+            await ApplyAid(2);
+        }
+
+        async Task ApplyAid(int cardsPerBlock)
+        {
+            var aid = await PowerCmd.Apply<Powers.ForefingerDivineAid>(
+                choiceContext, creature, cardsPerBlock, creature, this);
+            if (aid is not null)
+            {
+                aid.Source = cardPlay;
+            }
         }
     }
-
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(-1);
 }
