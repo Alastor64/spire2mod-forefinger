@@ -48,6 +48,7 @@ public sealed class ForefingerCharacter
         ModelDb.Power<ForefingerImmaculateMantle>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerLastStand>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerNumbness>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerFanaticism>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerVigil>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerVigilPlus>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerTurnip>().ResolvedBigIconPath,

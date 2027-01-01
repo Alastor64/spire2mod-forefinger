@@ -12,6 +12,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerFanaticism : ForefingerTurnPlayPower
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/fanaticism.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Debuff;
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<StrengthPower>()];
 
