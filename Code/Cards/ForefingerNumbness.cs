@@ -11,7 +11,7 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Forefinger.Cards;
 
 [RegisterCard(typeof(ForefingerCardPool))]
-public sealed class ForefingerPrelude : ModCardTemplate
+public sealed class ForefingerNumbness : ModCardTemplate
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
@@ -21,7 +21,7 @@ public sealed class ForefingerPrelude : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(4)];
 
-    public ForefingerPrelude()
+    public ForefingerNumbness()
         : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self, true)
     {
     }
@@ -29,9 +29,9 @@ public sealed class ForefingerPrelude : ModCardTemplate
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var creature = Owner.Creature;
-        await PowerCmd.Apply<Powers.ForefingerPrelude>(choiceContext, creature, 1, creature, this);
+        await PowerCmd.Apply<Powers.ForefingerNumbness>(choiceContext, creature, 1, creature, this);
         await ForefingerPrescriptCardPool.AddRandomToHand(
-            Owner, DynamicVars.Cards.IntValue, nameof(ForefingerPrelude), CardRarity.Common);
+            Owner, DynamicVars.Cards.IntValue, nameof(ForefingerNumbness), CardRarity.Common);
     }
 
     protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);

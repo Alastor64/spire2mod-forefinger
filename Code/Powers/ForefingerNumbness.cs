@@ -10,7 +10,7 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Forefinger.Powers;
 
 [RegisterPower]
-public sealed class ForefingerPrelude : ModPowerTemplate
+public sealed class ForefingerNumbness : ModPowerTemplate
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
