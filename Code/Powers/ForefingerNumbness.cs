@@ -12,6 +12,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerNumbness : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/numbness.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override bool AllowNegative => false;
