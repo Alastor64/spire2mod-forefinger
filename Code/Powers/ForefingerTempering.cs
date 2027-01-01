@@ -15,6 +15,9 @@ public sealed class ForefingerTempering : ForefingerHandEntryPower<(int Stacks, 
 {
     private int _lastTriggeredTurn = -1;
 
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/tempering.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     protected override IEnumerable<string> RegisteredKeywordIds => [ForefingerKeywords.HandSingletonId];
 
     protected override (int Stacks, bool Draw)? Capture(CardModel card, PlayerCombatState state)
