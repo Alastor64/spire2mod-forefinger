@@ -21,10 +21,22 @@ public abstract class ForefingerProtection<TPower> : ForefingerRoundPower where 
 }
 
 [RegisterPower]
-public sealed class ForefingerGinger : ForefingerProtection<WeakPower> { }
+public sealed class ForefingerGinger : ForefingerProtection<WeakPower>
+{
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/ginger.res";
+    public override string CustomBigIconPath => CustomIconPath;
+}
 
 [RegisterPower]
-public sealed class ForefingerTurnip : ForefingerProtection<FrailPower> { }
+public sealed class ForefingerTurnip : ForefingerProtection<FrailPower>
+{
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/turnip.res";
+    public override string CustomBigIconPath => CustomIconPath;
+}
 
 [RegisterPower]
-public sealed class ForefingerMushroom : ForefingerProtection<VulnerablePower> { }
+public sealed class ForefingerMushroom : ForefingerProtection<VulnerablePower>
+{
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/mushroom.res";
+    public override string CustomBigIconPath => CustomIconPath;
+}
