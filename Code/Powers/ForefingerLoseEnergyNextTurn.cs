@@ -9,6 +9,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerLoseEnergyNextTurn : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/lose_energy_next_turn.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
     protected override bool IncludeEnergyHoverTip => true;

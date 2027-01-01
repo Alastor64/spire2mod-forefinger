@@ -10,6 +10,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerDrawLessNextTurn : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/draw_less_next_turn.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
