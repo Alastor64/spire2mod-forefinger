@@ -18,6 +18,9 @@ public sealed class ForefingerUnlocking : ModPowerTemplate
 {
     private const int Threshold = 7;
 
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/unlocking.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override bool AllowNegative => false;

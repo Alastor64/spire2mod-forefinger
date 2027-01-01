@@ -37,6 +37,8 @@ public sealed class ForefingerCharacter
         ModelDb.Power<ForefingerVigil>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerVigilPlus>().ResolvedBigIconPath,
         ModelDb.Power<ForefingerThePrescriptsTarget>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerUnlocking>().ResolvedBigIconPath,
+        ModelDb.Power<ForefingerBladeUnlocked>().ResolvedBigIconPath,
     ];
 
     // 不参与原版 epoch/timeline 解锁流程，可直接从角色选择界面开始游戏。
