@@ -13,6 +13,9 @@ namespace Forefinger.Powers;
 [RegisterPower]
 public sealed class ForefingerForgottenCube : ModPowerTemplate
 {
+    public override string CustomIconPath => $"{Entry.ResPath}/images/powers/forgotten_cube.res";
+    public override string CustomBigIconPath => CustomIconPath;
+
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
