@@ -11,7 +11,7 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Forefinger.Powers;
 
 [RegisterPower]
-public sealed class ForefingerDivineAid : ModPowerTemplate
+public sealed class ForefingerAwaitThePrescript : ModPowerTemplate
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
@@ -29,26 +29,26 @@ public sealed class ForefingerDivineAid : ModPowerTemplate
         }
 
         // 升级版的两个状态按同一次出牌合计，敏捷和附魔只结算一次。重放有独立的 CardPlay。
-        var aids = Owner.Powers.OfType<ForefingerDivineAid>()
-            .Where(aid => aid == this || (Source is not null && aid.Source == Source))
+        var matchingPowers = Owner.Powers.OfType<ForefingerAwaitThePrescript>()
+            .Where(power => power == this || (Source is not null && power.Source == Source))
             .ToList();
         int count = player.PlayerCombatState?.Hand.Cards.Count ?? 0;
         int block = 0;
-        foreach (var aid in aids)
+        foreach (var power in matchingPowers)
         {
-            if (aid.Amount > 0 && count >= aid.Amount)
+            if (power.Amount > 0 && count >= power.Amount)
             {
-                aid.Flash();
-                block += count / aid.Amount;
+                power.Flash();
+                block += count / power.Amount;
             }
         }
         if (block > 0)
         {
             await CreatureCmd.GainBlock(Owner, block, ValueProp.Move, Source);
         }
-        foreach (var aid in aids)
+        foreach (var power in matchingPowers)
         {
-            await PowerCmd.Remove(aid);
+            await PowerCmd.Remove(power);
         }
     }
 }

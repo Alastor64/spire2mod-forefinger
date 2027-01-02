@@ -10,12 +10,12 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Forefinger.Cards;
 
 [RegisterCard(typeof(ForefingerCardPool))]
-public sealed class ForefingerDivineAid : ModCardTemplate
+public sealed class ForefingerAwaitThePrescript : ModCardTemplate
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Retain)];
 
-    public ForefingerDivineAid()
+    public ForefingerAwaitThePrescript()
         : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true)
     {
     }
@@ -24,19 +24,19 @@ public sealed class ForefingerDivineAid : ModCardTemplate
     {
         var creature = Owner.Creature;
         await PowerCmd.Apply<RetainHandPower>(choiceContext, creature, 1, creature, this);
-        await ApplyAid(1);
+        await ApplyBlockPower(1);
         if (IsUpgraded)
         {
-            await ApplyAid(2);
+            await ApplyBlockPower(2);
         }
 
-        async Task ApplyAid(int cardsPerBlock)
+        async Task ApplyBlockPower(int cardsPerBlock)
         {
-            var aid = await PowerCmd.Apply<Powers.ForefingerDivineAid>(
+            var power = await PowerCmd.Apply<Powers.ForefingerAwaitThePrescript>(
                 choiceContext, creature, cardsPerBlock, creature, this);
-            if (aid is not null)
+            if (power is not null)
             {
-                aid.Source = cardPlay;
+                power.Source = cardPlay;
             }
         }
     }
